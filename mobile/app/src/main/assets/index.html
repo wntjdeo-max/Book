@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>선상예약</title>
+  <style>
+    :root {
+      --navy: #142E3A;
+      --muted: #536871;
+      --action: #006856;
+      --action-soft: #E5F3F0;
+      --surface: #FFFFFF;
+      --bg: #F3F5F6;
+      --line: #DCE3E6;
+      --warn: #A65A00;
+      --warn-soft: #FFF4E5;
+      --danger: #B42318;
+      --danger-soft: #FEECEB;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--navy);
+      background: var(--bg);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom));
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    header {
+      padding: 18px 4px 10px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn);
+      background: var(--warn-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 8px 0 10px;
+    }
+    nav button {
+      min-height: 48px;
+      padding: 8px 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    nav button.active {
+      background: var(--action);
+      color: #fff;
+      border-color: var(--action);
+    }
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 0 0 12px;
+      border: 1px solid var(--line);
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+    p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 12px 0 5px;
+      color: var(--navy);
+    }
+    input, select, textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--navy);
+      background: #fff;
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .row > * { flex: 1; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--action);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      width: 100%;
+    }
+    .btn.secondary {
+      background: var(--action-soft);
+      color: var(--action);
+    }
+    .btn.ghost {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--line);
+    }
+    .btn.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .btn.small {
+      min-height: 40px;
+      padding: 6px 10px;
+      font-size: 13px;
+      width: auto;
+    }
+    .notice {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .date-item {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #fff;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 2px 0 8px;
+      word-break: break-all;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--action-soft);
+      color: var(--action);
+    }
+    .pill.draft { background: #E9EEF0; color: var(--muted); }
+    .pill.ready { background: var(--action-soft); color: var(--action); }
+    .pill.tested { background: #E7F0FF; color: #175CD3; }
+    .pill.canceled { background: var(--danger-soft); color: var(--danger); }
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 4px;
+    }
+    .chip {
+      min-height: 36px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    #toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 99;
+    }
+    #toast.show { opacity: 0.96; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 8px;
+      font-size: 14px;
+    }
+    .divider { height: 1px; background: var(--line); margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-row">
+      <h1>선상예약</h1>
+      <span class="badge">테스트 · 로컬 관리</span>
+    </div>
+    <p class="sub">v1.0 · 예약자·선박·날짜별 출조 준비</p>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="make" class="active">예약 만들기</button>
+    <button data-tab="people">예약자</button>
+    <button data-tab="boats">선박</button>
+    <button data-tab="manage">예약 관리</button>
+  </nav>
+
+  <main id="content"></main>
+  <div id="toast"></div>
+
+  <script>
+    const K_PEOPLE = 'seonsang_v1_people';
+    const K_BOATS = 'seonsang_v1_boats';
+    const K_JOBS = 'seonsang_v1_jobs';
+
+    const STATUS_LABEL = {
+      draft: '초안',
+      ready: '준비완료',
+      tested: '테스트완료',
+      canceled: '취소'
+    };
+
+    let activeTab = 'make';
+    let jobFilter = 'all';
+    let draftDates = [{ date: '', minP: 1, maxP: 3 }];
+    let editingPersonId = null;
+    let editingBoatId = null;
+
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function save(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+    function uid(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    function safeHttpsUrl(url) {
+      const u = String(url || '').trim();
+      if (!u) return '';
+      if (/^https:\/\//i.test(u)) return u;
+      return '';
+    }
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast('복사했어요!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('복사했어요!'); }
+      catch (e) { toast('복사에 실패했어요'); }
+      ta.remove();
+    }
+
+    function getPeople() { return load(K_PEOPLE, []); }
+    function getBoats() { return load(K_BOATS, []); }
+    function getJobs() { return load(K_JOBS, []); }
+
+    document.querySelectorAll('#tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    function render() {
+      document.querySelectorAll('#tabs button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === activeTab);
+      });
+      const root = document.getElementById('content');
+      if (activeTab === 'make') root.innerHTML = renderMake();
+      else if (activeTab === 'people') root.innerHTML = renderPeople();
+      else if (activeTab === 'boats') root.innerHTML = renderBoats();
+      else root.innerHTML = renderManage();
+      bindEvents();
+    }
+
+    function renderMake() {
+      const people = getPeople();
+      const boats = getBoats();
+      const defaultPerson = people.find(p => p.isDefault) || people[0];
+
+      return `
+        <div class="notice">
+          현재는 <strong>로컬 관리·테스트 모드</strong>예요. 실제 선상24·더피싱 자동 예약/결제 전송은 미연동이며, 예약 준비·중복 방지·예약창 바로 열기용으로 안전하게 동작합니다.
+        </div>
+        <section class="card">
+          <h2>새 출조 예약 작업</h2>
+          ${!people.length || !boats.length ? `
+            <p>먼저 <strong>예약자</strong>와 <strong>선박</strong>을 1개 이상 등록해 주세요.</p>
+            <div class="row" style="margin-top:8px">
+              <button class="btn secondary" data-go="people">예약자 등록</button>
+              <button class="btn secondary" data-go="boats">선박 등록</button>
+            </div>
+          ` : `
+            <label for="mk-person">예약자</label>
+            <select id="mk-person">
+              ${people.map(p => `<option value="${esc(p.id)}" ${defaultPerson && defaultPerson.id === p.id ? 'selected' : ''}>${esc(p.name)} (${esc(p.phone)})</option>`).join('')}
+            </select>
+
+            <label for="mk-boat">선박</label>
+            <select id="mk-boat">
+              ${boats.map(b => `<option value="${esc(b.id)}">${esc(b.name)} · ${esc(b.platform)}</option>`).join('')}
+            </select>
+
+            <label>희망 날짜 & 인원</label>
+            <div id="date-rows">
+              ${draftDates.map((d, i) => `
+                <div class="date-item">
+                  <div class="row">
+                    <input type="date" data-di="${i}" data-field="date" value="${esc(d.date)}">
+                    ${draftDates.length > 1 ? `<button type="button" class="btn danger small" data-rm-date="${i}">삭제</button>` : ''}
+                  </div>
+                  <div class="row" style="margin-top:8px">
+                    <div>
+                      <span style="font-size:12px;color:var(--muted)">최소 인원</span>
+                      <input type="number" min="1" max="30" data-di="${i}" data-field="minP" value="${esc(d.minP)}">
+                    </div>
+                    <div>
+                      <span style="font-size:12px;color:var(--muted)">최대 인원</span>
+                      <input type="number" min="1" max="30" data-di="${i}" data-field="maxP" value="${esc(d.maxP)}">
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" class="btn ghost" id="add-date" style="margin-top:8px">+ 날짜 추가</button>
+
+            <label for="mk-memo">메모 / 오픈 시각</label>
+            <textarea id="mk-memo" placeholder="예: 13:00 오픈, 자리 상관없이 빠른 예약"></textarea>
+
+            <div class="row" style="margin-top:14px">
+              <button type="button" class="btn secondary" id="save-draft">초안 저장</button>
+              <button type="button" class="btn" id="save-ready">준비완료 저장</button>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderPeople() {
+      const people = getPeople();
+      const target = editingPersonId ? people.find(p => p.id === editingPersonId) : null;
+      return `
+        <section class="card">
+          <h2>${target ? '예약자 수정' : '예약자 추가'}</h2>
+          <p>기기 내부에만 저장됩니다. 비밀번호나 카드번호는 입력하지 마세요.</p>
+          <label for="p-name">이름</label>
+          <input id="p-name" placeholder="예: 홍길동" value="${esc(target ? target.name : '')}">
+          <label for="p-phone">연락처</label>
+          <input id="p-phone" type="tel" placeholder="예: 010-1234-5678" value="${esc(target ? target.phone : '')}">
+          <label for="p-memo">메모</label>
+          <input id="p-memo" placeholder="예: 본인 / 동행인" value="${esc(target ? target.memo : '')}">
+          <div class="row" style="margin-top:14px">
+            ${target ? `<button type="button" class="btn ghost" id="p-cancel">취소</button>` : ''}
+            <button type="button" class="btn" id="p-save">${target ? '수정 저장' : '예약자 저장'}</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>등록된 예약자 (${people.length})</h2>
+          ${people.length === 0 ? `<div class="empty">아직 등록된 예약자가 없어요.</div>` : people.map(p => `
+            <div class="item">
+              <div class="row" style="justify-content:space-between">
+                <h3>${esc(p.name)} ${p.isDefault ? '<span class="pill">기본</span>' : ''}</h3>
+              </div>
+              <div class="meta">${esc(p.phone)}${p.memo ? ' · ' + esc(p.memo) : ''}</div>
+              <div class="actions">
+                ${!p.isDefault ? `<button class="btn secondary small" data-p-default="${esc(p.id)}">기본 지정</button>` : ''}
+                <button class="btn ghost small" data-p-edit="${esc(p.id)}">수정</button>
+                <button class="btn danger small" data-p-del="${esc(p.id)}">삭제</button>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderBoats() {
+      const boats = getBoats();
+      const target = editingBoatId ? boats.find(b => b.id === editingBoatId) : null;
+      return `
+        <section class="card">
+          <h2>${target ? '선박 수정' : '선박 추가'}</h2>
+          <label for="b-name">선박 이름</label>
+          <input id="b-name" placeholder="예: 마린스타 3호" value="${esc(target ? target.name : '')}">
+          <div class="row">
+            <div>
+              <label for="b-port">항구/지역</label>
+              <input id="b-port" placeholder="예: 인천 만석부두" value="${esc(target ? target.port : '')}">
+            </div>
+            <div>
+              <label for="b-platform">플랫폼</label>
+              <select id="b-platform">
+                ${['더피싱', '선상24', '기타'].map(pl => `<option ${target && target.platform === pl ? 'selected' : ''}>${pl}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <label for="b-url">예약 페이지 직링크 (https://)</label>
+          <input id="b-url" type="url" placeholder="https://..." value="${esc(target ? target.url : '')}">
+          <label for="b-memo">메모</label>
+          <input id="b-memo" placeholder="예: 정각 오픈, 대기자 주의" value="${esc(target ? target.memo : '')}">
+          <div class="row" style="margin-top:14px">
+            ${target ? `<button type="button" class="btn ghost" id="b-cancel">취소</button>` : ''}
+            <button type="button" class="btn" id="b-save">${target ? '수정 저장' : '선박 저장'}</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>등록된 선박 (${boats.length})</h2>
+          ${boats.length === 0 ? `<div class="empty">아직 등록된 선박이 없어요.</div>` : boats.map(b => {
+            const safeUrl = safeHttpsUrl(b.url);
+            return `
+              <div class="item">
+                <h3>${esc(b.name)} <span class="pill draft">${esc(b.platform)}</span></h3>
+                <div class="meta">${esc(b.port || '항구 미입력')}${b.memo ? ' · ' + esc(b.memo) : ''}</div>
+                ${safeUrl ? `<div class="meta">${esc(safeUrl)}</div>` : ''}
+                <div class="actions">
+                  ${safeUrl ? `<a class="btn small" href="${esc(safeUrl)}">예약창 열기</a>` : ''}
+                  <button class="btn ghost small" data-b-edit="${esc(b.id)}">수정</button>
+                  <button class="btn danger small" data-b-del="${esc(b.id)}">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function renderManage() {
+      const jobs = getJobs();
+      const filtered = jobFilter === 'all' ? jobs : jobs.filter(j => j.status === jobFilter);
+      return `
+        <section class="card">
+          <h2>예약 관리 (${jobs.length})</h2>
+          <div class="chips">
+            ${[['all','전체'], ['draft','초안'], ['ready','준비완료'], ['tested','테스트완료'], ['canceled','취소']].map(([k, lbl]) => `
+              <button class="chip ${jobFilter === k ? 'active' : ''}" data-filter="${k}">${lbl}</button>
+            `).join('')}
+          </div>
+          ${filtered.length === 0 ? `<div class="empty">표시할 예약 작업이 없어요.</div>` : filtered.map(j => {
+            const safeUrl = safeHttpsUrl(j.boatUrl);
+            return `
+              <div class="item">
+                <div class="row" style="justify-content:space-between;align-items:flex-start">
+                  <h3 style="flex:1">${esc(j.boatName)} · ${esc(j.date)}</h3>
+                  <span class="pill ${esc(j.status)}" style="flex:0 0 auto">${STATUS_LABEL[j.status] || j.status}</span>
+                </div>
+                <div class="meta">
+                  예약자: ${esc(j.personName)} (${esc(j.personPhone)})<br>
+                  희망 인원: ${esc(j.minP)}~${esc(j.maxP)}명 · 플랫폼: ${esc(j.platform)}
+                  ${j.memo ? `<br>메모: ${esc(j.memo)}` : ''}
+                </div>
+                <div class="actions">
+                  ${safeUrl ? `<a class="btn small" href="${esc(safeUrl)}">예약창 열기</a>` : ''}
+                  <button class="btn secondary small" data-j-copy="${esc(j.id)}">정보 복사</button>
+                  ${j.status !== 'tested' && j.status !== 'canceled' ? `<button class="btn ghost small" data-j-test="${esc(j.id)}">테스트 완료</button>` : ''}
+                  ${j.status === 'draft' ? `<button class="btn ghost small" data-j-status="${esc(j.id)}:ready">준비완료</button>` : ''}
+                  ${j.status !== 'canceled' ? `<button class="btn danger small" data-j-status="${esc(j.id)}:canceled">취소</button>` : `<button class="btn ghost small" data-j-status="${esc(j.id)}:draft">복구</button>`}
+                  <button class="btn danger small" data-j-del="${esc(j.id)}">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <section class="card">
+          <h2>데이터 백업 / 복원</h2>
+          <p>예약자·선박·작업 목록을 JSON으로 복사해 두거나 붙여넣어 복원할 수 있어요.</p>
+          <div class="row">
+            <button type="button" class="btn secondary" id="export-btn">백업 복사</button>
+            <button type="button" class="btn ghost" id="import-toggle">복원 열기</button>
+          </div>
+          <div id="import-box" style="display:none;margin-top:10px">
+            <textarea id="import-text" placeholder="복사한 JSON 백업을 붙여넣으세요"></textarea>
+            <button type="button" class="btn" id="import-run" style="margin-top:8px">덮어쓰기 복원</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('[data-go]').forEach(el => {
+        el.onclick = () => { activeTab = el.dataset.go; render(); };
+      });
+
+      // Make tab
+      document.querySelectorAll('[data-di]').forEach(el => {
+        el.onchange = () => {
+          const i = Number(el.dataset.di);
+          const f = el.dataset.field;
+          draftDates[i][f] = f === 'date' ? el.value : Math.max(1, Number(el.value) || 1);
+        };
+      });
+      document.querySelectorAll('[data-rm-date]').forEach(el => {
+        el.onclick = () => {
+          draftDates.splice(Number(el.dataset.rmDate), 1);
+          render();
+        };
+      });
+      const addDate = document.getElementById('add-date');
+      if (addDate) addDate.onclick = () => { draftDates.push({ date: '', minP: 1, maxP: 3 }); render(); };
+
+      const saveJob = (status) => {
+        const people = getPeople();
+        const boats = getBoats();
+        const person = people.find(p => p.id === document.getElementById('mk-person').value);
+        const boat = boats.find(b => b.id === document.getElementById('mk-boat').value);
+        const memo = document.getElementById('mk-memo').value.trim();
+        if (!person || !boat) return toast('예약자와 선박을 선택해 주세요.');
+
+        const validDates = draftDates.filter(d => d.date);
+        if (!validDates.length) return toast('날짜를 1개 이상 선택해 주세요.');
+
+        const jobs = getJobs();
+        let added = 0, skipped = 0;
+        for (const d of validDates) {
+          const minP = Math.max(1, Number(d.minP) || 1);
+          const maxP = Math.max(minP, Number(d.maxP) || minP);
+          const dupKey = `${boat.id}|${person.id}|${d.date}`;
+          if (jobs.some(j => j.dupKey === dupKey && j.status !== 'canceled')) {
+            skipped++;
+            continue;
+          }
+          jobs.unshift({
+            id: uid('job'),
+            dupKey,
+            personId: person.id,
+            personName: person.name,
+            personPhone: person.phone,
+            boatId: boat.id,
+            boatName: boat.name,
+            platform: boat.platform,
+            boatUrl: boat.url || '',
+            date: d.date,
+            minP,
+            maxP,
+            memo,
+            status,
+            createdAt: new Date().toISOString()
+          });
+          added++;
+        }
+        save(K_JOBS, jobs);
+        draftDates = [{ date: '', minP: 1, maxP: 3 }];
+        if (added > 0 && skipped > 0) toast(`${added}건 저장, 중복 ${skipped}건 제외`);
+        else if (added > 0) toast(`${added}건 저장했어요!`);
+        else toast('같은 선박·예약자·날짜가 이미 등록돼 있어요.');
+        activeTab = 'manage';
+        render();
+      };
+      const sd = document.getElementById('save-draft');
+      if (sd) sd.onclick = () => saveJob('draft');
+      const sr = document.getElementById('save-ready');
+      if (sr) sr.onclick = () => saveJob('ready');
+
+      // People tab
+      const pSave = document.getElementById('p-save');
+      if (pSave) pSave.onclick = () => {
+        const name = document.getElementById('p-name').value.trim();
+        const phone = document.getElementById('p-phone').value.trim();
+        const memo = document.getElementById('p-memo').value.trim();
+        if (!name || !phone) return toast('이름과 연락처를 입력해 주세요.');
+        const people = getPeople();
+        if (editingPersonId) {
+          const idx = people.findIndex(p => p.id === editingPersonId);
+          if (idx >= 0) people[idx] = { ...people[idx], name, phone, memo };
+          editingPersonId = null;
+          toast('예약자를 수정했어요.');
+        } else {
+          people.push({ id: uid('p'), name, phone, memo, isDefault: people.length === 0 });
+          toast('예약자를 저장했어요.');
+        }
+        save(K_PEOPLE, people);
+        render();
+      };
+      const pCancel = document.getElementById('p-cancel');
+      if (pCancel) pCancel.onclick = () => { editingPersonId = null; render(); };
+      document.querySelectorAll('[data-p-default]').forEach(el => {
+        el.onclick = () => {
+          const id = el.dataset.pDefault;
+          save(K_PEOPLE, getPeople().map(p => ({ ...p, isDefault: p.id === id })));
+          toast('기본 예약자로 지정했어요.');
+          render();
+        };
+      });
+      document.querySelectorAll('[data-p-edit]').forEach(el => {
+        el.onclick = () => { editingPersonId = el.dataset.pEdit; render(); };
+      });
+      document.querySelectorAll('[data-p-del]').forEach(el => {
+        el.onclick = () => {
+          if (!confirm('이 예약자를 삭제할까요?')) return;
+          const id = el.dataset.pDel;
+          save(K_PEOPLE, getPeople().filter(p => p.id !== id));
+          toast('삭제했어요.');
+          render();
+        };
+      });
+
+      // Boats tab
+      const bSave = document.getElementById('b-save');
+      if (bSave) bSave.onclick = () => {
+        const name = document.getElementById('b-name').value.trim();
+        const port = document.getElementById('b-port').value.trim();
+        const platform = document.getElementById('b-platform').value;
+        const url = document.getElementById('b-url').value.trim();
+        const memo = document.getElementById('b-memo').value.trim();
+        if (!name) return toast('선박 이름을 입력해 주세요.');
+        if (url && !/^https:\/\//i.test(url)) return toast('직링크는 https://로 시작해야 해요.');
+        const boats = getBoats();
+        if (editingBoatId) {
+          const idx = boats.findIndex(b => b.id === editingBoatId);
+          if (idx >= 0) boats[idx] = { ...boats[idx], name, port, platform, url, memo };
+          editingBoatId = null;
+          toast('선박을 수정했어요.');
+        } else {
+          boats.push({ id: uid('b'), name, port, platform, url, memo });
+          toast('선박을 저장했어요.');
+        }
+        save(K_BOATS, boats);
+        render();
+      };
+      const bCancel = document.getElementById('b-cancel');
+      if (bCancel) bCancel.onclick = () => { editingBoatId = null; render(); };
+      document.querySelectorAll('[data-b-edit]').forEach(el => {
+        el.onclick = () => { editingBoatId = el.dataset.bEdit; render(); };
+      });
+      document.querySelectorAll('[data-b-del]').forEach(el => {
+        el.onclick = () => {
+          if (!confirm('이 선박을 삭제할까요?')) return;
+          save(K_BOATS, getBoats().filter(b => b.id !== el.dataset.bDel));
+          toast('삭제했어요.');
+          render();
+        };
+      });
+
+      // Manage tab
+      document.querySelectorAll('[data-filter]').forEach(el => {
+        el.onclick = () => { jobFilter = el.dataset.filter; render(); };
+      });
+      document.querySelectorAll('[data-j-copy]').forEach(el => {
+        el.onclick = () => {
+          const j = getJobs().find(x => x.id === el.dataset.jCopy);
+          if (!j) return;
+          copyText(`${j.boatName} / ${j.date} / ${j.minP}~${j.maxP}명 / ${j.personName} / ${j.personPhone}`);
+        };
+      });
+      document.querySelectorAll('[data-j-test]').forEach(el => {
+        el.onclick = () => {
+          const jobs = getJobs().map(j => j.id === el.dataset.jTest ? { ...j, status: 'tested' } : j);
+          save(K_JOBS, jobs);
+          toast('테스트 시뮬레이션 완료(실제 예약 전송 없음)');
+          render();
+        };
+      });
+      document.querySelectorAll('[data-j-status]').forEach(el => {
+        el.onclick = () => {
+          const [id, st] = el.dataset.jStatus.split(':');
+          save(K_JOBS, getJobs().map(j => j.id === id ? { ...j, status: st } : j));
+          toast(`상태를 '${STATUS_LABEL[st]}'(으)로 바꿨어요.`);
+          render();
+        };
+      });
+      document.querySelectorAll('[data-j-del]').forEach(el => {
+        el.onclick = () => {
+          if (!confirm('이 예약 작업을 삭제할까요?')) return;
+          save(K_JOBS, getJobs().filter(j => j.id !== el.dataset.jDel));
+          toast('삭제했어요.');
+          render();
+        };
+      });
+
+      const expBtn = document.getElementById('export-btn');
+      if (expBtn) expBtn.onclick = () => {
+        const data = { version: '1.0', people: getPeople(), boats: getBoats(), jobs: getJobs() };
+        copyText(JSON.stringify(data, null, 2));
+      };
+      const impToggle = document.getElementById('import-toggle');
+      if (impToggle) impToggle.onclick = () => {
+        const box = document.getElementById('import-box');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      };
+      const impRun = document.getElementById('import-run');
+      if (impRun) impRun.onclick = () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('import-text').value);
+          if (!Array.isArray(parsed.people) || !Array.isArray(parsed.boats) || !Array.isArray(parsed.jobs)) {
+            throw new Error('형식 오류');
+          }
+          save(K_PEOPLE, parsed.people);
+          save(K_BOATS, parsed.boats);
+          save(K_JOBS, parsed.jobs);
+          toast('데이터를 복원했어요!');
+          render();
+        } catch (e) {
+          toast('JSON 형식이 올바르지 않아요.');
+        }
+      };
+    }
+
+    render();
+  </script>
+</body>
+</html>

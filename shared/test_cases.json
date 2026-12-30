@@ -1,0 +1,1 @@
+{"timezone":"Asia/Seoul","opening":"2026-12-31T12:00:00+09:00","departure":"2027-09-01","vessels":[{"name":"야무진2호","delay":0,"people":2,"remaining":1},{"name":"오션투어호","delay":0.22,"people":2,"remaining":1},{"name":"럭셔리호","delay":0.43,"people":2,"remaining":1},{"name":"핏불호","delay":0.72,"people":2,"remaining":2}],"expectedReducedPeople":[1,1,1,2],"note":"합성 데이터 전용. 외부 전송 금지."}

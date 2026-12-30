@@ -1,0 +1,4 @@
+#!/bin/sh
+# Gradle wrapper bootstrap: requires an installed Gradle because wrapper JAR is not vendored.
+command -v gradle >/dev/null 2>&1 || { echo 'Gradle 8.11.1 is required; install it or generate the official wrapper JAR on a connected build machine.' >&2; exit 127; }
+exec gradle "$@"

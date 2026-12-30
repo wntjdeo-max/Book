@@ -1,0 +1,1 @@
+{"schemaVersion":1,"entities":{"angler":["id","name","phone","depositorName","loginType"],"vessel":["id","officialUrl","realName","alias","platform","uid","uidEvidenceAt"],"job":["id","dedupeKey","mode","platform","vesselSnapshot","departureDate","anglerSnapshot","people","openAt","deadline","status"]}}
